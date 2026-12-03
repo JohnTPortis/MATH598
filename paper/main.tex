@@ -1,0 +1,1392 @@
+% LaTeX Template For MATH 490 @ VCU
+\documentclass[11pt]{article}
+
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{amssymb}
+\usepackage[margin=1in]{geometry}
+
+%%%%%%%%%% EXACT 1in MARGINS + DOUBEL SPACED %%%%%%%
+% NOTE IF YOU USE 1IN MARGINS CHANGE THE FONT 	  %%
+% SIZE TO 12PT IN THE FIRST LINE OF THIS DOCUMENT %%
+%\linespread{2}									  %%
+%\setlength{\textwidth}{6.5in}     				  %%
+%\setlength{\oddsidemargin}{0in}   				  %%
+%\setlength{\evensidemargin}{0in}  				  %%
+%\setlength{\textheight}{8.5in}    				  %%
+%\setlength{\topmargin}{0in}      				  %%
+%\setlength{\headheight}{0in}     				  %%
+%\setlength{\headsep}{0in}       				  %%
+%\setlength{\footskip}{.5in}    				  %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%% ADDED BEYOND THE TEMPLATE %%%%%%%%%%%%%%%%
+% booktabs for the tables, graphicx for the figures, %
+% natbib for author-year citations, enumitem for the %
+% numbered findings, xcolor as a natbib dependency.  %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\graphicspath{{../outputs/figures/}{figures/}{./}}
+\usepackage{natbib}
+\usepackage{xcolor}
+\hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue}
+
+% Every number in this report is generated from outputs/ by the
+% make_*_numbers.py scripts rather than typed here, so the prose cannot go
+% stale when the pipeline is re-run.
+\input{results}
+\input{comparison_results}
+\input{policy_results}
+\input{residual_results}
+
+\begin{document}
+
+\title{MATH 598: Project Report\\[0.6em]
+       \large Where Housing Cost Burden Falls on Senior Renters:\\
+       \large Small Area Estimates for Local Policy}
+
+\author{John Portis\\
+\href{mailto:jtportis@crimson.ua.edu}{\texttt{jtportis@crimson.ua.edu}}}
+
+\date{\today}
+
+\maketitle
+
+\begin{abstract}
+Nationally, \REUSburden\% $\pm$ \REUSburdenmoe{} of senior renter households
+with a computable rent-to-income ratio spend at least 30\% of their income on
+rent, which is \REUSburdenedHH{} million households. Programs that respond to
+this are administered locally, but the survey that measures it cannot support
+local estimates: of \RNpumas{} Public Use Microdata Areas (PUMAs), the
+smallest geography the microdata identifies, only \RPreliable{} carry a direct
+estimate meeting a conventional reliability standard. This paper
+applies the standard Fay--Herriot area-level model \citep{fay1979} to every
+PUMA in the 50 states and the District of Columbia and reports what the
+estimates show; no new estimator is proposed. Modelling cuts the median margin
+of error from \REMoeDirectMed{} to \REMoeModelMed{} percentage points and
+raises the reliable count to \REFlagModelReliable, although
+\REFlagModelCautionPct\% of areas remain usable only with caution. Three findings follow:
+burden is geographically concentrated, with \REConcAboveN{} PUMAs holding
+\REConcAboveHH{} million senior renter households sitting separably above the
+national rate while \REConcSameN{} cannot be distinguished from it, so the
+data can say which areas belong to a high-burden group, but not which areas
+within that group are worse than others. Area characteristics invert the
+household-level story, in that areas where seniors depend most on Social
+Security show \emph{lower} measured burden. And a residual income measure, what remains
+after rent judged against the poverty threshold for the household's size,
+disagrees with the standard ratio on \RDDisagree\% of households and is
+essentially uncorrelated with it across areas ($r = \RDPumaR$). All
+associations are descriptive.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Housing cost burden means spending 30\% or more of household income on
+housing, and it falls heavily on older renters, who typically cannot raise
+their income in response to rising rent. Nationally, \REUSburden\% $\pm$ \REUSburdenmoe{} of
+senior renter households with a computable rent-to-income ratio are cost
+burdened, and \REUSsevere\% $\pm$ \REUSseveremoe{} are severely burdened,
+paying at least half of their income in rent. In household terms that is
+\REUSburdenedHH{} million and \REUSsevereHH{} million households respectively.
+
+Almost every policy instrument that addresses this operates below the state
+level: housing authorities, area agencies on aging, county assistance
+programs, and local allocations of federal block grants. Deciding where to
+direct them requires knowing where burden is worst. The survey that measures
+burden cannot answer that question directly.
+
+The American Community Survey's public microdata identifies Public Use
+Microdata Areas, each holding at least 100,000 residents. Within a PUMA the
+senior renter subpopulation is small: the median PUMA contributes
+\RNmediansample{} sampled households and the smallest just \RNminsample. The
+resulting margins of error are wide enough that only \RPreliable{} of
+\RNpumas{} areas meet a conventional reliability standard, and
+\RPimprecise{} fail it. An official in \RPimprecise{} of these areas who
+consults the published direct estimate learns very little.
+
+This is what small area estimation exists to solve, and the solution is long
+established. This paper applies the Fay--Herriot area-level model
+\citep{fay1979}, standard in this literature for four decades, to estimate
+senior renter cost burden for every PUMA in the country, and reports what the
+estimates show. No new method is proposed. The specification is
+selected by held-out validation from a small set of standard alternatives and
+checked against two published models, reported in
+\ref{app:comparison} as due diligence on the estimator rather than a
+result about housing.
+
+The contribution is the estimates and five things they show.
+
+\begin{enumerate}[itemsep=2pt]
+\item \textbf{Modelling makes every area reportable without making every area
+  precise.} The median margin of error falls by \REMoeCut\%, no area remains
+  imprecise, and the count of reliable areas rises roughly tenfold, but most
+  areas are still usable only with caution (Section~\ref{sec:precision}).
+\item \textbf{Burden is concentrated, but the data support a group rather than
+  a ranking.} \REConcAboveN{} PUMAs lie separably above the national rate
+  while the majority cannot be distinguished from it, and the tenth-ranked
+  area cannot be separated from \RERankTenOverlap{} others
+  (Section~\ref{sec:concentration}).
+\item \textbf{The standard measure does not see the most exposed households.}
+  \REUSzeroHH{} senior renter households report no positive income, so no
+  rent-to-income ratio exists for them and they are absent from every rate
+  reported here and in the published tables (Section~\ref{sec:invisible}).
+\item \textbf{Area characteristics can invert the household mechanism they
+  stand for.} Social Security dependence is the standard household-level
+  explanation for senior rent burden, yet areas with more of it show
+  \emph{lower} measured burden, so targeting on the area characteristic would
+  select against the households it is meant to find
+  (Sections~\ref{sec:covariates} and~\ref{sec:discussion}).
+\item \textbf{The standard ratio and a residual income measure identify
+  different households and different places.} Judging what remains after rent
+  against the poverty threshold for the household's size reclassifies
+  \RDDisagree\% of households, and across areas the two measures are
+  essentially uncorrelated (Section~\ref{sec:residual}).
+\end{enumerate}
+
+Section~\ref{sec:related} reviews prior work, Section~\ref{sec:methods} the
+data and the estimator, and Section~\ref{sec:results} the estimates.
+Alabama is treated separately in Section~\ref{sec:alabama}. It is the author's
+state of residence and the project's original motivation rather than an
+unusual case, and its story turns out to be the mirror image of the national
+one.
+Sections~\ref{sec:discussion} to~\ref{sec:future} cover the policy reading,
+the limitations and the next steps, and three appendices hold the area
+characteristics, the reliability assumptions and the estimator comparison.
+
+\section{Related/Previous Work}
+\label{sec:related}
+
+\paragraph{Cost burden among older renters.} The descriptive literature is
+established. Cost burden among older renters has risen over two decades and is
+concentrated among households with little wealth to absorb it
+\citep{jchs2024}. The mechanism usually offered is income composition:
+low-income households aged 65 and over draw most of their income from Social
+Security, which does not track local rents \citep{park2021}. This work is
+national or state-level and descriptive; it produces no sub-state estimates.
+
+\paragraph{Small area estimation.} \citet{fay1979} introduced the area-level
+model used here, combining a direct survey estimate with a regression
+prediction weighted by their relative precision; \citet{prasad1990} derived
+its mean squared error approximation. The approach is standard and widely
+deployed in official statistics. \citet{kawano2025} estimate county-level
+\emph{median} rent burden for all renter households from ACS data using an
+area-level model with spatially selected and dependent random effects, and
+\citet{porter2014} extend the area-level model with spatial dependence on
+county ACS estimates. \citet{datta2015} propose shrinking unnecessary random
+effects to zero. \citet{dong2026} give a design-based cross-validation
+framework for comparing small area estimators when no truth is observed.
+
+\paragraph{Measuring affordability.} The 30\% ratio is the standard in
+policy use, but it has a long-standing competitor. \citet{stone2006} argues
+for a \emph{residual income} standard: a household has an affordability
+problem when what remains after housing costs cannot cover non-housing
+necessities, which depends on household size and composition rather than on a
+fixed share of income. Section~\ref{sec:residual} reports both measures and
+compares them.
+
+\paragraph{What is missing.} No published work applies small area estimation
+to housing cost burden among older adults specifically; the descriptive
+literature on senior housing costs and the methodological literature on small
+area estimation of rent burden have not been joined. Three features
+distinguish the target here from the closest existing application. The
+subpopulation is senior renters rather than all renters, which is what makes
+the sampling problem acute, leaving a median of \RNmediansample{} sampled
+households per area. The quantity estimated is the \emph{share of households
+above a threshold}, which is what housing policy uses, rather than a median. And the geography is
+PUMAs, the finest the public microdata permits. This paper fills that gap with
+a standard estimator, and its claim is applied: these are the estimates, and
+this is what they do and do not support.
+
+\section{Data \& Methods}
+\label{sec:methods}
+
+\subsection{Data}
+\label{sec:data}
+
+\subsubsection{Source and target population}
+
+American Community Survey Public Use Microdata Sample, 2020--2024 five-year
+file. A \emph{senior renter household} is an occupied housing unit that is not
+group quarters (\texttt{TYPEHUGQ} $=1$), is rented for cash rent
+(\texttt{TEN} $=3$), and has a householder aged 65 or older
+(\texttt{HHLDRAGEP} $\ge 65$). Nationally this is \RNsampled{} sampled
+households across \RNpumas{} PUMAs covering the 50 states and the District of
+Columbia, representing \REUShhall{} million households; Puerto Rico is
+excluded. Geography follows the 2020 PUMA definitions.
+
+\subsubsection{Outcome}
+
+Burden is gross rent as a percentage of household income (\texttt{GRPIP}), as
+computed by the Census Bureau. Cost burdened is $\texttt{GRPIP} \ge 30$;
+severely burdened is $\ge 50$. \texttt{GRPIP} is top-coded at 101, and
+top-coded households count as burdened on both definitions.
+
+Households reporting zero or negative income have no computable ratio. The
+primary rate excludes them; their share is reported separately against all
+senior renter households; and a sensitivity rate counts those paying rent as
+burdened. This group is the subject of Section~\ref{sec:invisible}.
+
+\subsubsection{Area characteristics}
+
+\RNfactors{} characteristics of each PUMA were evaluated as candidate
+covariates, drawn from the PUMS housing file, the PUMS person file, 2024
+county presidential returns, and TIGER geography. Two principles govern their
+construction.
+
+First, every characteristic describes \emph{all} households in the area, all
+\RNhouseholds{} million occupied housing units nationally, rather than only
+its senior renters. Because burden is itself rent divided by income for senior
+renters, a covariate built from that same subpopulation would recover an
+identity rather than a relationship.
+
+Second, density rather than population. PUMAs are constructed to hold roughly
+equal population, so headcount is nearly constant by design and carries little
+signal; density against TIGER land area varies over five orders of magnitude
+and enters as $\log_{10}$.
+
+All \RCNcovariates{} characteristics, with the column each is built from and
+how it is constructed, are given in \ref{app:covariates}.
+
+\subsection{Methods}
+
+\subsubsection{Direct estimates and their sampling variance}
+
+Standard errors use successive difference replication with the 80 replicate
+weights supplied with the PUMS file:
+\begin{equation}
+\mathrm{SE}(\hat X) = \sqrt{\frac{4}{80}\sum_{r=1}^{80}\left(\hat X_r - \hat X\right)^2},
+\qquad \psi = \mathrm{SE}^2
+\label{eq:sdr}
+\end{equation}
+where $\hat X_r$ repeats the calculation with replicate weight $r$, numerator
+and denominator alike \citep{acs_accuracy}. The 90\% margin of error is
+$1.645\,\mathrm{SE}$. These standard errors exclude error from imputed values
+and are therefore a lower bound on total error.
+
+\paragraph{What ``reliable'' means in this report.} Every rate reported below
+carries one of three labels, applied in exactly the same way to direct and to
+model-based estimates. Two quantities decide the label. The first is the
+\emph{margin of error} itself, in percentage points. The second is the
+\emph{coefficient of variation}, the standard error divided by the estimate,
+which measures the margin relative to the size of the thing being estimated.
+An estimate is labelled
+
+\begin{itemize}[itemsep=1pt]
+\item \textbf{reliable} when its 90\% margin of error is at most 5 percentage
+  points \emph{and} its coefficient of variation is at most 0.15;
+\item \textbf{imprecise} when its margin exceeds 10 points \emph{or} its
+  coefficient of variation exceeds 0.30;
+\item \textbf{use with caution} in every remaining case.
+\end{itemize}
+
+Both rules are needed because they catch different failures. A rate near 50\%
+can have a wide margin while its coefficient of variation stays small, since
+it is divided by a large number, and the margin rule catches that. A small
+share can have a narrow margin that is nonetheless large next to the estimate,
+and the coefficient of variation rule catches that: a margin of 4 points is
+tight on a rate of 45\% and close to useless on a rate of 8\%. An estimate
+sitting at or beyond 0\% or 100\% is labelled imprecise whatever the
+arithmetic gives, because its interval is not meaningful. These cut-offs are a
+convention adopted for this report rather than an official Census standard,
+so the counts that follow would shift if the cut-offs moved, although the
+comparisons between direct and model-based estimates would not.
+
+\subsubsection{How much of the variation between areas is real}
+\label{sec:reliability}
+
+Only part of the variation visible between areas is real; the rest is
+sampling noise. Separating the two requires some notation. For each area $a$,
+write
+
+\begin{itemize}[itemsep=1pt]
+\item $\theta_a$ for the \emph{true} burden rate in that area, the quantity
+  of interest, which is never observed;
+\item $y_a$ for the \emph{direct estimate} of it, the rate computed from the
+  households the survey happens to have sampled there;
+\item $e_a$ for the \emph{sampling error}, the gap $y_a - \theta_a$ between
+  the estimate and the truth, which arises because the survey sampled some
+  households and not others;
+\item $\psi_a$ for the \emph{variance} of that sampling error, which
+  \eqref{eq:sdr} supplies as $\mathrm{SE}^2$.
+\end{itemize}
+
+So $y_a = \theta_a + e_a$, with $\mathrm{Var}(e_a) = \psi_a$ known. Assuming
+the sampling error is uncorrelated with the true rate, the variance of the
+direct estimates splits into a real part and a noise part:
+\begin{equation}
+\mathrm{Var}(y) = \mathrm{Var}(\theta) + \mathbb{E}[\psi]
+\qquad\Longrightarrow\qquad
+\text{reliability} = 1 - \frac{\overline{\psi}}{\mathrm{Var}(y)}.
+\label{eq:reliability}
+\end{equation}
+
+\noindent where $\overline{\psi}$ is the average of $\psi_a$ across areas.
+Reliability is therefore the share of the observed variation between areas
+that is real rather than noise.
+
+The observed standard deviation of burden rates across PUMAs is \RSDobserved{}
+points against a mean sampling standard error of \RSDsampling{} points,
+implying a true between-area standard deviation of \RSDtrue{} points and a
+reliability of \RReliability{} (90\% bootstrap \RReliabilitylo{} to
+\RReliabilityhi). \textbf{Approximately half of the apparent variation between
+PUMAs is sampling noise rather than real difference.} Assumptions, bootstrap
+interval and sensitivity are in \ref{app:reliability}.
+
+It is used twice below: to correct observed correlations for attenuation, and
+to distinguish a share of observed variance from a share of true between-area
+variance. Those are different quantities and are labelled as such every time.
+
+\subsubsection{The estimator}
+
+The estimator is the Fay--Herriot area-level model \citep{fay1979}. It keeps
+$y_a$, $\theta_a$, $e_a$ and $\psi_a$ from the previous section and adds four
+more symbols:
+
+\begin{itemize}[itemsep=1pt]
+\item $\mathbf{x}_a$ is the vector of characteristics of area $a$, the
+  covariates of Section~\ref{sec:data};
+\item $\boldsymbol\beta$ is the vector of regression coefficients, shared by
+  every area, giving how each characteristic relates to the burden rate;
+\item $u_a$ is the \emph{area random effect}: whatever makes area $a$ differ
+  from the regression prediction for reasons the covariates do not capture;
+\item $\sigma_u^2$ is the variance of those random effects across areas, so it
+  measures how much genuine between-area variation the covariates leave
+  unexplained.
+\end{itemize}
+
+The model then writes each direct estimate as a regression prediction, plus an
+area effect, plus sampling error:
+\begin{equation}
+y_a = \mathbf{x}_a^{\top}\boldsymbol\beta + u_a + e_a,
+\qquad u_a \sim N(0,\sigma_u^2),
+\qquad e_a \sim N(0,\psi_a).
+\label{eq:fh}
+\end{equation}
+Coefficients are estimated by generalised least squares with
+$V = \mathrm{diag}(\sigma_u^2 + \psi_a)$, and $\sigma_u^2$ by restricted
+maximum likelihood. The estimate actually reported for an area, written
+$\hat\theta_a$, is then a weighted average of that area's own direct estimate
+and the regression prediction for it:
+\begin{equation}
+\hat\theta_a = \gamma_a y_a + (1-\gamma_a)\,\mathbf{x}_a^{\top}\hat{\boldsymbol\beta},
+\qquad
+\gamma_a = \frac{\sigma_u^2}{\sigma_u^2 + \psi_a},
+\label{eq:eblup}
+\end{equation}
+where the weight $\gamma_a$ lies between 0 and 1 and rises as the area's own
+estimate becomes more precise, that is as $\psi_a$ falls. An area whose own
+estimate is precise therefore keeps it, while a noisy one is drawn toward the
+regression. Mean squared error follows the three-term approximation of
+\citet{prasad1990}, and reported intervals are
+$\hat\theta_a \pm 1.645\sqrt{\widehat{\mathrm{MSE}}_a}$.
+
+Nothing in \eqref{eq:fh} or \eqref{eq:eblup} is novel; it is quoted so the
+estimates in Section~\ref{sec:results} can be read without reference to
+another paper.
+
+\subsubsection{Choosing the specification}
+\label{sec:validation}
+
+Withholding whole areas cannot grade a shrinkage estimator: with $y_a$
+unavailable, \eqref{eq:eblup} degenerates to the synthetic predictor and every
+model collapses to the same thing. Instead the households within each PUMA are
+partitioned into two disjoint halves by hashing the household identifier.
+Models are fitted on half $A$ and scored against half $B$. Since both halves
+estimate the same $\theta_a$,
+\begin{equation}
+\mathbb{E}\!\left[(\hat\theta - y_B)^2\right]
+= \mathbb{E}\!\left[(\hat\theta - \theta)^2\right] + \psi_B,
+\label{eq:validation}
+\end{equation}
+provided $\mathbb{E}[(\hat\theta-\theta)e_B] = 0$, so subtracting the known
+mean $\psi_B$ converts a score against a noisy target into an estimate of
+error against the unobserved truth. Replicate weights are built for the full
+sample and do not capture the variance a split introduces; since
+$\mathbb{E}[(y_A-y_B)^2] = \psi_A + \psi_B$ for independent halves, the ratio
+of observed to stated supplies a calibration factor, here \RCalibration,
+applied to both.
+
+Because no truth is observed, what \eqref{eq:validation} estimates needs
+stating precisely: a held-out squared error with the sampling variance of the
+held-out direct estimate subtracted, which under the stated independence
+condition is an \emph{estimator} of error against the true rate, not a
+measured error. It carries its own uncertainty, so every comparison below is
+reported with an interval.
+
+\RCNspecs{} specifications were compared this way: the direct estimate,
+covariates with and without partial pooling, pooling without covariates, state
+indicators, and groups of similar areas from $k$-means on covariates only.
+The one with the lowest held-out error was selected. It carries the four
+covariates of Table~\ref{tab:coef} with state indicators and similarity
+groups, and produces every figure in Section~\ref{sec:results}. It was then
+checked against \RCNextra{} further estimators, including two published
+alternatives, under a decision rule fixed in advance. Both exercises are in
+\ref{app:comparison}; the selected specification was not displaced.
+Two spatially structured variants had slightly lower held-out error and two
+adapted from \citet{kawano2025} slightly higher, but no difference met the
+pre-specified adoption rule, leaving the comparison inconclusive by that
+rule's own threshold rather than evidence that the models perform alike.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{What the direct estimates can and cannot support}
+\label{sec:precision}
+
+Table~\ref{tab:model} gives the held-out comparison. The direct estimate's
+root mean squared error against the unobserved true rate is estimated at
+\RERmseDirect{} percentage points. Against a national value of \REUSburden\%
+and a true between-area standard deviation of \RSDtrue{} points, that is
+larger than most differences anyone would want to detect.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Held-out performance of each specification, fitted on half the
+households in each area and scored against the other half across
+\RNvalidated{} PUMAs. RMSE estimates error against the unobserved true rate;
+see Section~\ref{sec:validation} for exactly what it measures. Coverage is the
+empirical coverage of nominal 90\% intervals.}
+\label{tab:model}
+\begin{tabular}{lrrr}
+\toprule
+Specification & RMSE & MSE vs.\ direct & Coverage \\
+\midrule
+\RModelTable
+\bottomrule
+\end{tabular}
+\end{table}
+
+The selected specification reduces that to \RERmseModel{} points. That is
+\REMsePct\% of the direct estimator's mean squared error, an error reduction
+of \REMseCut\%, with \RECoverage\% empirical coverage of nominal 90\%
+intervals. Covariates and partial pooling are complementary rather than
+substitutes: each helps alone, and both together help more than either.
+Grouping areas by similarity performs nearly as well as the covariates
+themselves.
+
+Table~\ref{tab:precision} states what this means for a user, and it needs
+care: \textbf{producing an estimate for every area is not the same as making
+every estimate precise.} The median margin of error falls from \REMoeDirectMed{} to \REMoeModelMed{}
+percentage points, a reduction of \REMoeCut\% at the median and between
+\REMoeCutQone\% and \REMoeCutQthree\% across the middle half of areas. Under
+the reliability standard applied throughout this paper, the effect is to
+remove the worst category and enlarge the best one without making most areas
+precise:
+
+\begin{itemize}[itemsep=1pt]
+\item \textbf{No area remains imprecise.} \REFlagDirectImprecise{} of
+  \RENpumasEst{} direct estimates are imprecise, against
+  \REFlagModelImprecise{} of the modelled ones. The widest modelled margin is
+  \REMoeModelMax{} points, against \REMoeDirectMax{} for the widest direct
+  estimate.
+\item \textbf{The reliable count rises roughly tenfold}, from
+  \REFlagDirectReliable{} to \REFlagModelReliable.
+\item \textbf{But \REFlagModelCautionPct\% of areas are still only usable
+  with caution.} \REFlagModelCaution{} of \RENpumasEst{} modelled estimates
+  carry a margin between 5 and 10 points. They support a comparison against
+  the national rate, as Section~\ref{sec:concentration} makes, and little
+  finer.
+\end{itemize}
+
+So modelling makes every area reportable with a stated margin and a tenth of
+them precise. It does not make the estimates reliable everywhere.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Precision of the direct and model-based estimates of the burden rate
+across \RENpumasEst{} PUMAs, under the three labels defined in
+Section~\ref{sec:methods}.}
+\label{tab:precision}
+\begin{tabular}{lrr}
+\toprule
+ & Direct & Model-based \\
+\midrule
+Median 90\% margin of error (points) & \REMoeDirectMed{} & \REMoeModelMed{} \\
+90th percentile margin & \REMoeDirectPninety{} & \REMoeModelPninety{} \\
+Widest margin & \REMoeDirectMax{} & \REMoeModelMax{} \\
+\midrule
+Reliable & \REFlagDirectReliable{} & \REFlagModelReliable{} \\
+Use with caution & \REFlagDirectCaution{} & \REFlagModelCaution{} \\
+Imprecise & \REFlagDirectImprecise{} & \REFlagModelImprecise{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The mechanism is \eqref{eq:eblup}. The mean weight on an area's own direct
+estimate is \REGamma\%, from \REGammaLo\% in the noisiest areas to \REGammaHi\%
+in the best-sampled, so a well-sampled area is mostly its own data and a poorly
+sampled one mostly a prediction from areas like it. The trade is that an area
+whose true rate is unlike comparable areas will be pulled toward them; the
+margins in Table~\ref{tab:precision} state how much is known after it.
+
+\subsection{The national and state picture}
+
+Nationally \REUSburden\% $\pm$ \REUSburdenmoe{} of senior renter households
+are cost burdened, which is \REUSburdenedHH{} million households $\pm$
+\REUSburdenedHHmoe, and \REUSsevere\% $\pm$ \REUSseveremoe{} are severely
+burdened, \REUSsevereHH{} million $\pm$ \REUSsevereHHmoe. State rates run from
+\REStateLoPct\% $\pm$ \REStateLoMoe{} in \REStateLo{} to \REStateHiPct\% $\pm$
+\REStateHiMoe{} in \REStateHi, a spread of \REStateSpread{} points. These are
+direct estimates: at state level the samples are large enough that no model is
+needed, and \REStateReliable{} of the 51 meet the same reliability standard
+applied to PUMAs below, with \REStateNotReliable{} the only exception. State
+figures are given here only to place the PUMA estimates in context; they are
+not the contribution of this report.
+
+\subsection{Where burden concentrates}
+\label{sec:concentration}
+
+The model-based estimates for all \RENpumasEst{} PUMAs are released with this
+paper. Each row carries the direct estimate with its margin and reliability
+flag, the model-based estimate with its margin and interval, the weight
+$\gamma_a$ the model placed on the area's own data, the senior renter
+household count and the number at or above each threshold, the same fields for
+severe burden, and the count with no computable ratio.
+Section~\ref{sec:alabama} reproduces Alabama's in full.
+
+The policy question is which areas are worse than the country as a whole.
+Asked honestly it compares each area's whole interval against the national
+rate of \REConcRef\%, not its point estimate, as
+Table~\ref{tab:concentration} does.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{PUMAs classified by whether their 90\% interval lies entirely above
+or entirely below the national rate. ``Not distinguishable'' means the
+interval contains the national rate, not that the area is average.}
+\label{tab:concentration}
+\begin{tabular}{lrrr}
+\toprule
+Relative to the national rate of \REConcRef\% & PUMAs & Households (m) & Median rate \\
+\midrule
+Separably above & \REConcAboveN{} & \REConcAboveHH{} & \REConcAboveMed\% \\
+Not distinguishable & \REConcSameN{} & \REConcSameHH{} & \REConcSameMed\% \\
+Separably below & \REConcBelowN{} & \REConcBelowHH{} & \REConcBelowMed\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{\REConcAboveN{} PUMAs, holding \REConcAboveHH{} million senior renter
+households, are separably above the national rate}, with a median rate of
+\REConcAboveMed\%. Of those households, \REConcAboveBurdened{} million are
+themselves cost burdened. This is a group an allocation formula could act on,
+and its boundary is a statistical statement rather than a ranking cut-off.
+
+The middle row matters as much. \REConcSameN{} PUMAs holding \REConcSameHH{}
+million households, the majority of the country, cannot be distinguished
+from the national rate even after modelling. For them the defensible statement
+is that burden is not demonstrably different from average, and no presentation
+makes it more than that.
+
+\paragraph{Why no ranking is reported.} It is tempting to name the worst
+areas in order. The intervals do not permit it. The tenth-ranked PUMA, at
+\RERankTenPct\% $\pm$ \RERankTenMoe, has an interval overlapping those of
+\RERankTenOverlap{} other PUMAs, reaching as far down the ordering as rank
+\RERankTenDeep. At rank 50 the overlap is \RERankFiftyOverlap{} areas,
+reaching rank \RERankFiftyDeep. The single highest estimate,
+\RETopPct\% $\pm$ \RETopMoe{} in a \RETopState{} PUMA, does stand apart, but
+it rests on \RETopN{} sampled households representing \RETopHH{} weighted
+households, and should not be read as the worst place in the country; the median PUMA has \REMedN{}
+sampled households and the median of the top 25 has
+\RETopTwentyFiveMedN. \textbf{The data identify a high-burden group. They do
+not order it.}
+
+\subsection{Severe burden}
+\label{sec:severe}
+
+Severe burden, meaning at least half of income to rent, is reported separately
+because it is a different policy quantity: the 30\% and 50\% thresholds mark
+different degrees of exposure and are used by different programs.
+
+Nationally \REUSsevere\% $\pm$ \REUSseveremoe{} of senior renter households
+are severely burdened: \REUSsevereHH{} million $\pm$ \REUSsevereHHmoe. More
+than half of all burdened senior renter households are in this tier.
+Applying the same interval test as above against the national severe rate of
+\RESevConcRef\%, \RESevConcAboveN{} PUMAs holding \RESevConcAboveHH{} million
+senior renter households are separably above it, containing
+\RESevConcAboveSevere{} million severely burdened households.
+
+The two outcomes are fitted separately on the same design and are not
+constrained to nest, so an area's modelled severe rate is not guaranteed to
+fall below its overall rate. No area in the released file violates this, but
+the constraint is not imposed.
+
+\subsection{The households the measure does not see}
+\label{sec:invisible}
+
+\REUSzeroHH{} senior renter households, or \REUSzeroPct\% $\pm$ \RCZeroMoe{}
+of all senior renter households nationally, report zero or negative total
+household income. Rent as a share of income is undefined for them, so they
+appear in no burden rate: not in the estimates here, and not in the published
+ACS tables. They are excluded by construction from the denominator as well as
+the numerator.
+
+This is a definitional artefact with a substantive consequence. A household
+paying rent with no reported income is not less exposed than one paying 35\%
+of a pension; on any plain reading it is more so. Counting them as burdened
+raises the national rate from \REUSburden\% to \RCBurdenAlt\%, a
+difference of \RCAltDiff{} $\pm$ \RCAltDiffMoe{} points, and the severe rate
+from \REUSsevere\% to \RCSevereAlt\%, a difference of \RCSevereAltDiff{} $\pm$
+\RCSevereAltDiffMoe{} points.
+
+The headline barely moves, and no comparison here turns on the choice. That is
+why it is worth stating plainly: the decision is invisible in the aggregate
+while removing \REUSzeroHH{} of the most exposed households from view. Any
+local count built from these estimates understates the population needing
+assistance by roughly that number, unevenly distributed; the released file
+carries the count per area so a user can add it back.
+
+\subsection{A second measure: income left after rent}
+\label{sec:residual}
+
+The 30\% threshold is a \emph{ratio}. It records the share of income going to
+rent and says nothing about how many dollars remain, so a household with a
+large income paying 31\% looks like one with a small income paying 31\%.
+Section~\ref{sec:invisible} showed one consequence: where income is
+nonpositive the ratio does not exist at all. This section reports the
+alternative measure and compares the two on the same households.
+
+\paragraph{Definitions.} Income is \texttt{HINCP}, total household income over
+the past 12 months, adjusted to 2024 dollars by \texttt{ADJINC}; it is an
+\emph{annual} figure. Rent is \texttt{GRNTP}, gross rent including utilities,
+adjusted by \texttt{ADJHSG}; PUMS reports it \emph{monthly}, so annual rent is
+$12 \times \texttt{GRNTP}$. \emph{Residual income} is annual income minus
+annual rent, in 2024 dollars.
+
+A household reporting negative income, from business or investment losses,
+would show a large negative residual income without necessarily being poor.
+That is immaterial here: nonpositive income describes \REUSzeroPct\% of senior
+renter households nationally, and in the Alabama file, where zero and negative
+can be separated, the split is 1.88 percentage points zero against 0.01
+negative, which is two households of 4,147. This is a zero-income group, not a
+negative-income one.
+
+\paragraph{Where the line is drawn, and why.} A household is
+\textbf{residual-income poor} when its residual income falls below the Census
+Bureau's official poverty threshold for a household of its size, meaning that
+what remains after rent cannot reach a poverty standard of living. This
+is the residual income standard of \citet{stone2006}, and it fixes two
+problems with an arbitrary dollar cut-off: it adjusts for household size,
+since a given sum supports one person differently from three, and it is
+anchored externally rather than chosen here. The thresholds are the published
+2024 figures, \$15,045 for a one-person household aged 65 or over and \$18,961
+for two people with a householder that age \citep{census_thresholds_2024}.
+
+No single cut-off carries the argument. Table~\ref{tab:sweep} reports the
+share below several multiples of the threshold, including zero, the case of
+rent exceeding income, which needs no justification at all.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Share of senior renter households below multiples of the poverty
+threshold after rent, with 90\% margins of error. The dollar column is the
+median cut-off across households, which varies with household size. Zero is
+the case of rent exceeding income.}
+\label{tab:sweep}
+\begin{tabular}{lrrr}
+\toprule
+Multiple of poverty threshold & Median cut-off & \% of households & $\pm$ \\
+\midrule
+\RDSweepTable
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Both measures, nationally.} Among senior renter households with a
+defined rent-to-income ratio, \RDBurden\% $\pm$ \RDBurdenMoe{} are cost
+burdened and \RDPoorDef\% $\pm$ \RDPoorDefMoe{} are residual-income poor. The
+two levels are similar, which is why the comparison is worth making: similar
+totals conceal substantially different households.
+
+The residual measure also extends to the households the ratio cannot see.
+Across \emph{all} senior renter households, including those with nonpositive
+income, \RDOverAll\% $\pm$ \RDOverAllMoe{} have rent exceeding income
+(\RDOverAllHH{} million households) and \RDPoorAll\% $\pm$ \RDPoorAllMoe{} are
+residual-income poor. No burden rate can be computed on that population.
+
+\paragraph{Where the two measures agree and disagree.}
+Table~\ref{tab:agreement} classifies every household with a defined ratio by
+both measures at once.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Every senior renter household with a defined rent-to-income ratio,
+classified by both measures. Dollar figures are medians within the cell, in
+annual 2024 dollars. Rent is annual. GRPIP is the rent-to-income percentage.}
+\label{tab:agreement}
+\begin{tabular}{llrrrrrr}
+\toprule
+Burdened & Residual poor & \% of hh & $\pm$ & Income & Rent & Residual & GRPIP \\
+\midrule
+\RDAgreeTable
+\bottomrule
+\end{tabular}
+\end{table}
+
+The two measures agree on \RDAgree\% of households and \textbf{disagree on
+\RDDisagree\%}, which is \RDDisagreeHH{} million households. The two
+disagreeing groups are not alike.
+
+\begin{itemize}[itemsep=2pt]
+\item \textbf{Burdened, not residual-income poor: \RDBurdenOnly\% of
+  households.} Median income \$\RDBurdenOnlyIncome, median annual rent
+  \$\RDBurdenOnlyRent, median residual income \$\RDBurdenOnlyResid, median
+  rent share \RDBurdenOnlyGrpip\%. These households pay above the 30\%
+  threshold and are left with more than the poverty threshold for their size.
+  This does not make them financially secure, since the residual standard is a
+  poverty standard rather than a measure of adequacy, but the ratio flags them
+  and the residual measure does not.
+\item \textbf{Residual-income poor, not burdened: \RDPoorOnly\% of
+  households.} Median income \$\RDPoorOnlyIncome, median annual rent
+  \$\RDPoorOnlyRent, median residual income \$\RDPoorOnlyResid, median rent
+  share \RDPoorOnlyGrpip\%. These are low-income households with inexpensive
+  rent. They pay \emph{below} the 30\% threshold, so no burden measure
+  identifies them, and what remains after rent is still below the poverty
+  threshold for their size.
+\end{itemize}
+
+The second group is the substantive point: a household earning roughly
+\$\RDPoorOnlyIncome{} and paying \$\RDPoorOnlyRent{} a year in rent is inside
+every published affordability standard and below the poverty line on what is
+left.
+
+\paragraph{The two measures identify different areas.} Both are fitted on the
+same specification, so what follows compares a modelled rate with a modelled
+rate rather than confounding the choice of measure with the choice to model.
+The residual measure is estimated about as precisely as the burden rate:
+median margin \RDMoeResid{} points against \RDMoeBurden, with
+\RDFlagResidReliable{} areas reliable and \RDFlagResidImprecise{} imprecise.
+
+Across \RDNpumas{} PUMAs the two rates are \textbf{essentially unrelated}:
+$r = \RDPumaR$ (Spearman $\RDPumaRho$). Rank the areas by each measure and
+take the worst tenth of the country on each, \RDTopDecileN{} areas: only
+\RDTopDecileOverlap{} of them, or \RDTopDecileOverlapPct\%, appear on both
+lists, against a tenth of them expected by chance. The median area moves
+\RDMedianRankShift{} places of \RDNpumas{} between the two rankings, and the
+difference between the rates runs from \RDGapLo{} to \RDGapHi{} percentage
+points, median \RDGapMed. Figure~\ref{fig:national} maps all three.
+
+On the \emph{direct} estimates the same correlation is $\RDPumaRdirect$, which
+does not conflict with the above. Both direct rates come from the same
+households with the same weights, so an area whose sample over-represents
+poorer renters is pushed up on both at once, and that shared sampling error
+induces a positive association absent once each is modelled. The modelled
+figure is the better estimate of the relationship between the underlying
+quantities, and it is close to zero.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{fig_national_measures.pdf}
+\caption{Senior renter households by Public Use Microdata Area, both measures
+on the same model-based footing and the same colour scale. Panel (c) is panel
+(b) minus panel (a). The two measures disagree about which areas are worst:
+the rank correlation between them is \RDPumaRho. An interactive version, in
+which a reader can switch measures, open any state and read a single PUMA's
+two estimates with their margins of error, is at
+\protect\url{https://claude.ai/artifact/BQbAfqLsNGBy1Z18sy5yYe}.}
+\label{fig:national}
+\end{figure*}
+
+This bears directly on the Social Security association in
+Section~\ref{sec:covariates}. Areas where seniors depend most on Social
+Security have lower measured \emph{burden} because rents there are low; the
+denominator of the ratio is doing that work. On the residual measure, which
+counts dollars rather than shares, those areas are not advantaged in the same
+way. The inversion in Section~\ref{sec:discussion} is a property of the ratio,
+not a finding about where need is lowest.
+
+\paragraph{What this comparison does not establish.} Neither measure is
+validated here against an external standard of hardship, and this paper does
+not claim that either is correct; Section~\ref{sec:issues} sets out what the
+residual standard assumes and what it leaves unobserved. The supported claim
+is narrower and sufficient: the two measures identify materially different
+households and areas, so the choice between them is a policy choice rather
+than a technical detail.
+
+\subsection{What distinguishes high-burden areas}
+\label{sec:covariates}
+
+Table~\ref{tab:coef} gives the fitted coefficients of the interpretable
+specification. Each is the association, in percentage points, between a
+one-standard-deviation difference in the characteristic and the burden rate,
+holding the other three fixed. These are associations between area
+characteristics and an area rate: not household-level effects, and nothing
+here identifies a mechanism.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Fitted coefficients, in points of burden per standard deviation of
+each characteristic, with 90\% intervals. From the covariates-with-pooling
+specification across \RNpumas{} PUMAs. $\hat\sigma_u = \RSigmaU{}$ points of
+residual between-area variation. Associational only.}
+\label{tab:coef}
+\begin{tabular}{lrrr}
+\toprule
+Characteristic & Coefficient & 90\% low & 90\% high \\
+\midrule
+\RCoefTable
+\bottomrule
+\end{tabular}
+\end{table}
+
+Denser areas have higher senior renter burden: \RECoefDensity{} points per
+standard deviation of $\log_{10}$ density (\RECoefDensitylo{} to
+\RECoefDensityhi). Areas where more seniors live alone have lower measured
+burden (\RECoefAlone, \RECoefAlonelo{} to \RECoefAlonehi), as do areas where
+seniors draw more of their income from Social Security (\RECoefSS,
+\RECoefSSlo{} to \RECoefSShi). Area median income carries a small negative
+coefficient once density is included (\RECoefIncome, \RECoefIncomelo{} to
+\RECoefIncomehi), an interval that only just excludes zero.
+
+Together these four characteristics account for \textbf{\RERsqObserved\% of
+the \emph{observed} variation} in burden rates between PUMAs. Roughly half of
+that observed variation is sampling noise
+(Section~\ref{sec:reliability}), so the same fit accounts for about
+\RERsqTrue\% of the variation estimated to be \emph{real}. The second figure
+is the more meaningful and the less certain, inheriting every assumption
+behind the reliability estimate in \ref{app:reliability}; both are
+reported throughout, with the observed figure as the default. Either way most
+real variation between areas goes unaccounted for: \RESigmaResid{} points of
+residual between-area standard deviation remain, which is why the model
+retains partial pooling rather than predicting synthetically.
+
+\paragraph{The associations are confounded with one another.} The strongest
+characteristics are all partly measures of the same urban--rural gradient, as
+Table~\ref{tab:pairwise} shows. No coefficient in Table~\ref{tab:coef} should
+be read as the independent contribution of the characteristic it names.
+
+\paragraph{Social Security dependence is not separately identified.} Its
+coefficient is \RSSalone{} points per standard deviation on its own,
+\RSSincome{} once area income enters, \RSSdensity{} once density enters as
+well, an interval of \RSSdensitylo{} to \RSSdensityhi{} that contains zero,
+and \RSSfull{} once seniors living alone is added (Table~\ref{tab:ss}). No one
+of these is the answer: the coefficient moves by a factor of nearly twenty
+across specifications and changes whether it is distinguishable from zero, so
+it is better described as not separately identifiable from the others at this
+geography.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{The Social Security coefficient as other characteristics are added,
+in points of burden per standard deviation, with 90\% intervals. The
+coefficient is not stable across specifications and no one row should be
+quoted as the estimate.}
+\label{tab:ss}
+\begin{tabular}{lrrr}
+\toprule
+Specification & Coefficient & 90\% low & 90\% high \\
+\midrule
+\RSSTable
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What is left over is still clustered in space.} Moran's $I$ on the
+direct estimates is \RMoranraw. After the four covariates it is
+\RMoranresid{} ($p = \RMoranp$), so the covariates alone account for roughly
+half of the geographic clustering and the rest remains. Adding the pooling
+terms reduces it to \RCMoranBase{} for the selected specification, but that
+figure is not comparable with the two above: shrinkage residuals are deflated
+by construction and must be compared only with other shrinkage residuals.
+\ref{app:comparison} makes that comparison.
+
+\subsection{Alabama}
+\label{sec:alabama}
+
+Alabama's \REALnpumas{} PUMAs are the application that motivated this work.
+The state is treated separately because it is the author's state of residence
+and the origin of the project, not because its circumstances are exceptional.
+As the figures below show, its senior renter burden rate is below the national
+average, which makes it a useful illustration of what these estimates can and
+cannot support in a state that is not an outlier. Its
+senior renter burden rate is \REALburden\% $\pm$ \REALburdenmoe, the
+\REALrank{}th lowest among the 50 states and the District of Columbia,
+with \REALsevere\% $\pm$ \REALseveremoe{} severely burdened. In household
+terms that is \REALburdenedHH{} $\pm$ \REALburdenedHHmoe{} burdened senior
+renter households and \REALsevereHH{} $\pm$ \REALsevereHHmoe{} severely
+burdened, out of \REALhh{} with a computable ratio, plus a further
+\REALzeroHH{} with no computable ratio.
+
+Table~\ref{tab:alabama} gives every PUMA. Modelled rates run from
+\REALpumaLo\% to \REALpumaHi\%, and the median margin of error falls from
+\REALMoeDirect{} points to \REALMoeModel.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Alabama's \REALnpumas{} PUMAs, ordered by the model-based burden
+rate. $n$ is sampled senior renter households; households is the weighted
+count with a computable ratio; burdened households applies the model-based
+rate to that count; $\gamma$ is the percentage weight the model places on the
+area's own direct estimate. All margins are 90\%. The ordering
+is for presentation: the intervals do not support a ranking, as the text
+explains.}
+\label{tab:alabama}
+\begin{tabular}{lrrrrr}
+\toprule
+PUMA & $n$ & Households & Direct \% & Model-based \% & Burdened hh \\
+\midrule
+\REALTableSlim
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two features of the table matter more than any individual row.
+
+\textbf{No Alabama PUMA is separably above the national rate.} Applying the
+interval test of Section~\ref{sec:concentration}, \REALAboveN{} of
+\REALnpumas{} Alabama PUMAs lie entirely above the national rate of
+\REConcRef\%, \REALBelowN{} lie entirely below it, and \REALSameN{} cannot be
+distinguished from it. Alabama is a low-burden state on this measure, which is
+itself the finding: senior renter cost burden here is a problem of absolute
+level, \REALburden\% of senior renters and \REALburdenedHH{} households,
+rather than of unusual severity relative to the country.
+
+\textbf{Alabama's PUMAs cannot be ranked against each other either.} The
+highest-rate PUMA's interval overlaps those of \REALTopOverlap{} of the other
+\REALnpumasless{} Alabama PUMAs, so within-state targeting cannot rest on
+these estimates alone at PUMA resolution. What they do support is the
+statewide total, the distinction between the \REALBelowN{} areas separably
+below the national rate and the \REALSameN{} that are not, and the household
+counts in Table~\ref{tab:alabama} with their stated margins.
+
+\paragraph{The second measure changes Alabama's picture too.} Across
+Alabama's \RDALnpumas{} PUMAs the modelled burden rate runs from
+\RDALburdenLo\% to \RDALburdenHi\% and the modelled residual income poverty
+rate from \RDALpoorLo\% to \RDALpoorHi\%. Within the state the two measures
+are \emph{negatively} related, $r = \RDALr$. The clearest case is PUMA
+\RDALWorstPuma, which ranks \RDALWorstBurdenRank{} of \RDALnpumas{} on cost
+burden at \RDALWorstBurden\% and \RDALWorstPoorRank, which is last, on
+residual income poverty at \RDALWorstPoor\%, a move of
+\RDALMaxRankShift{} places. It is among the areas where senior renters give up
+the largest share of their income to rent, and the area where they are left
+with the most. Figure~\ref{fig:alabama} shows both measures.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\columnwidth]{fig_alabama_measures.pdf}
+\caption{Alabama's \RDALnpumas{} PUMAs on both measures, model-based and on a
+shared scale. The outlined area is PUMA \RDALWorstPuma: highest but two on
+cost burden, lowest of all on residual income poverty.}
+\label{fig:alabama}
+\end{figure}
+
+\subsection{The geography policy uses, and the geography the data has}
+\label{sec:jurisdiction}
+
+Programs are administered by counties and municipalities. PUMS cannot produce
+county estimates: PUMAs are built from census tracts to hold at least 100,000
+residents, and in a rural state most counties are smaller, so several share a
+PUMA and cannot be separated within it. In Alabama only
+\RECountyResolvable{} of \RECountyALn{} counties are directly resolvable from
+PUMS geography, or \RECountyPct\%, and \RECountyNot{} are not.
+\textbf{No county estimate in this paper is derived from the microdata}, and
+none should be.
+
+Published ACS tables do estimate burden at county level, and their margins of
+error show the problem is real rather than a limitation of this approach.
+Across \RECountyNsmall{} counties whose senior renter base is under 100
+households, the median margin of error on the published rate is
+\RECountyMoeSmall{} percentage points; for the \RECountyNbig{} counties with
+2,000 or more it is \RECountyMoeBig. In Alabama, \RECountyALimprecise{} of
+\RECountyALn{} counties carry a published estimate that fails the same
+reliability standard applied to PUMAs here.
+
+So the honest answer to a county official asking for a number is: the state
+figure is reliable, the PUMA figure is usable with its margin attached, the
+county figure exists in published tables but is often too imprecise to act on,
+and a county estimate from microdata is not available at all.
+\ref{app:comparison} compares these estimates against the published tables.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\textbf{Local estimates of senior renter cost burden are obtainable, and a
+standard estimator suffices.} The direct estimates cannot support statements
+about individual areas: at \RERmseDirect{} points of error against a true
+between-area spread of \RSDtrue{} points, they are mostly noise at PUMA level.
+A Fay--Herriot model with four area characteristics, state indicators and
+groups of similar areas brings that to \RERmseModel{} points, enough to report
+every area with a stated margin and to place \REFlagModelReliable{} inside the
+reliable band, though most of the rest stay coarse. No methodological novelty
+was required; what stood between this quantity and local estimates of it was
+that nobody had applied the standard tools.
+
+\textbf{For anyone allocating resources, the usable output is a group, not a
+league table.} A rule keyed to the \REConcAboveN{} areas that are separably
+above the national rate rests on a defensible statistical statement; one keyed
+to rank order does not, since the tenth-ranked area overlaps
+\RERankTenOverlap{} others. That distinction decides whether a formula
+distributes money according to measured need or according to sampling noise,
+and the published direct estimates give a user no way to tell which they are
+doing.
+
+\textbf{Which measure a program is keyed to matters more than which estimator
+produced it.} The choice between the ratio and the residual income standard
+reclassifies \RDDisagree\% of senior renter households, \RDDisagreeHH{}
+million of them, and moves the median area \RDMedianRankShift{} places of
+\RDNpumas. Of the \RDTopDecileN{} areas worst on cost burden, only
+\RDTopDecileOverlapPct\% are also worst on residual income poverty. That is a
+far larger
+effect on who gets identified than anything in
+\ref{app:comparison}, where competing estimators differ by fractions
+of a percentage point. The group the ratio misses is specific: low-income
+households with inexpensive rent, paying under 30\% of income and left with
+less than the poverty threshold for their size. A program keyed to the ratio
+does not see them, and no improvement in estimation would help, because the
+measure itself excludes them. This paper does not establish that the residual
+measure is the better one, since neither is validated against an external
+standard of hardship. It establishes only that the choice is consequential
+enough to make deliberately rather than by inheritance.
+
+\textbf{Area characteristics can point opposite to the household mechanism
+they stand for.} The standard account of senior rent burden is income
+composition: a household whose income is mostly Social Security has little
+scope to absorb a rent increase, because that income does not track local
+rents \citep{park2021}. That account is about households. At area level, PUMAs
+where seniors depend more on Social Security have \emph{lower} measured burden
+(\RECoefSS{} points per standard deviation, \RECoefSSlo{} to \RECoefSShi).
+Composition is the likely explanation rather than contradiction: such areas
+are less dense ($r = \RESsDensR$) and cheaper ($r = \RESsRentR$ against median
+gross rent), and the rent side of the ratio dominates. Supply shows the same
+reversal, with the share of units built since 2010 \emph{positively}
+associated with burden. A formula reasoning from the household mechanism would
+direct assistance away from the areas where measured burden is highest.
+Whether that is wrong depends on the objective, and prioritising poor rural
+areas may be defensible, but it should be a decision rather than an unnoticed
+consequence of reading an area association as a household one. The inversion
+is partly a property of the ratio: Section~\ref{sec:residual} shows those
+areas are not advantaged the same way on the residual measure.
+
+\textbf{The excluded households deserve attention disproportionate to their
+effect on the headline rate.} Because counting zero-income renters as burdened
+moves the national figure by only \RCAltDiff{} points, the exclusion is
+invisible in the aggregate while removing \REUSzeroHH{} of the most exposed
+households from view. Any local needs assessment built on these rates should
+carry that count alongside the rate rather than inside it, which is why the
+released file reports it per area.
+
+\section{Potential Issues/Drawbacks}
+\label{sec:issues}
+\label{sec:limitations}
+
+\textbf{Every association is descriptive.} No causal claim is made or
+supported anywhere, including in the policy discussion. The strongest
+covariates are also confounded with one another, all partly measures of the
+same urban--rural gradient (Table~\ref{tab:pairwise}), so no coefficient is
+the independent contribution of the characteristic it names.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Pairwise Pearson correlations among the strongest area
+characteristics, across \RCNareas{} PUMAs. \RCPairKey.}
+\label{tab:pairwise}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \RCPairHead \\
+\midrule
+\RCPairTable
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Sampling variances exclude imputation error}, so they are a lower
+bound and every margin reported here is, if anything, too narrow. The
+direction is known for the attenuation correction: a larger true $\psi$ means
+lower reliability and a larger correction, so the corrected associations are
+conservative. The reliability figure itself rests on the conditions in
+\ref{app:reliability}; where both an observed and a rescaled share of
+variance are given, the observed one is the default because it assumes less.
+
+\textbf{Shrinkage has a cost, and the reported error is an average.} An area
+whose true rate is unlike comparable areas is pulled toward them, and there
+the model-based estimate is worse than the direct one; no diagnostic here
+identifies which areas those are. Generalised least squares also sets the
+\emph{weighted} residual mean to zero, so fitted values do not aggregate to
+the direct national rate, which is why the national and state figures here are
+direct estimates.
+
+\textbf{The validation design is an internal diagnostic, not an unbiased
+estimate of true-rate error.} Equation~\eqref{eq:validation} requires
+$\mathbb{E}[(\hat\theta-\theta)e_B]=0$, and disjoint households do not
+guarantee independent survey errors, since both halves inherit the same sample
+selection and weight adjustments. The calibration factor uses both halves and
+the covariates come from all households, so the predictor is not a function of
+half $A$ alone, though neither dependence is area-specific and the ranking
+survives dropping the calibration. The factor is also not identified: with
+cross-half covariance $c$, $\mathbb{E}[(y_A-y_B)^2] = \psi_A + \psi_B - 2c$.
+Splitting halves each area's sample, so the absolute figures in
+Table~\ref{tab:model} are pessimistic; the margins in
+Table~\ref{tab:precision}, from the full-sample fit, describe the released
+estimates.
+
+\textbf{The residual income measure rests on an imported threshold.} Census
+poverty thresholds are thresholds for \emph{total} consumption, and using them
+as a standard for non-housing consumption after rent is an approximation
+\citep{stone2006}. Gross rent includes utilities, but medical costs, which are
+substantial at these ages, are not observed at all. The sweep in
+Table~\ref{tab:sweep} is reported so no conclusion depends on the multiple
+chosen, but a sweep does not substitute for a validated standard, and neither
+measure is validated against an external measure of hardship here.
+
+\textbf{Household counts treat the base as independent of the rate.} The
+counts combine a rate with a weighted household total by the delta method;
+the two come from the same sample and are not independent. The rate dominates
+the resulting margin, so the counts' margins are approximate.
+
+\textbf{The estimator comparison is underpowered, and its threshold says so.}
+The threshold of \citet{dong2026} bounds a worst-case unidentifiable bias and
+evaluates to roughly \RCTqRatio{} times the selected specification's entire
+mean squared error, failing to separate even the direct estimator from the
+fitted models. A null result under such a rule means the data lack the
+resolution to rank the candidates, not that the candidates perform alike. The
+alternatives were also adapted rather than applied as published
+(\ref{app:comparison}), and the validation score is justified only
+for this design: the ACS public microdata carries no cluster or stratum
+identifier, so the within-cluster splitting \citet{dong2026} specify cannot be
+run, and only their score is tested here, not their procedure.
+
+\textbf{Estimates are for 2020--2024 combined.} A five-year file averages over
+a period in which rents moved sharply. The estimates describe the period, not
+its end, and no trend is estimable from one overlapping release.
+
+\section{Future Work}
+\label{sec:future}
+
+\textbf{Choose a non-housing standard for the residual measure.} This is the
+most consequential open choice, because the measure is defined by it. Comparing
+income after rent against the poverty threshold uses a standard built for
+\emph{total} consumption, housing included, so the comparison counts housing
+twice and the resulting bar is strict. \citet{stone2006} used the non-housing
+portion of the Bureau of Labor Statistics Lower Living Standard Budget, which
+that agency discontinued in 1981, so there is no off-the-shelf replacement and
+Table~\ref{tab:sweep} is reported in its place; the gap between its
+half-threshold and full-threshold rows is wide enough that the choice is not an
+implementation detail. A purpose-built standard would be better. The Elder
+Economic Security Standard Index is constructed for the income older adults
+require, by county and household type, with renters costed separately from
+owners. Being county-level, it would inherit the tract-count allocation of
+\ref{app:covariates}, and that approximation would have to be weighed
+against the gain in construct validity.
+
+\textbf{Validate either measure against something external.} Neither standard
+is checked here against an observed outcome. Section~\ref{sec:residual}
+establishes that the two measures identify different households, not that
+either identifies hardship. Linking area estimates to an independent indicator such as eviction filings,
+utility disconnection, or deferred medical care would turn a measurement
+comparison into a question with an answer, and is the step that would most
+strengthen the case for one measure over the other.
+
+\textbf{Revisit the spatial term at a finer geography.} Residual clustering
+after covariates is real but small, and its detectability depends on how
+neighbours are defined ($p = \RCMoranContigBaseP$ under a contiguity graph,
+$p = \RCMoranBaseP$ under nearest neighbours). The comparison in
+\ref{app:comparison} was underpowered to separate an explicitly
+spatial model from the one used here, and said so by its own criterion. More
+areas, not a different estimator, is what it needs. Closing it also requires
+the sampler to converge: a longer run showed the selected model tractable on
+the compact design but two orders of magnitude slower on the wider one, for
+reasons not yet diagnosed, so profiling it is a prerequisite rather than an
+extension.
+
+\textbf{Resolve the jurisdictional mismatch, or carry its error.} PUMAs are not
+the geography programmes are administered on, and
+Section~\ref{sec:jurisdiction} is the binding constraint on operational use.
+Either restricted-use microdata with finer geography, or an explicit allocation
+model from PUMAs to counties with its error propagated into the published
+margins, would address it. The second is feasible with public data, at the cost
+of a modelled step whose uncertainty would have to be reported alongside the
+sampling uncertainty.
+
+\textbf{Observe more of the budget, and more than one period.} Medical costs,
+substantial at these ages and plausibly the largest competing claim on a senior
+household's income, are not observed in the housing file at all; the person
+file carries more of the relevant detail. Every estimate here also describes a
+single 2020--2024 window, and repeating the analysis across vintages would show
+whether the high-burden group of Section~\ref{sec:concentration} is a stable
+set of places or a product of one period's sample.
+
+\clearpage
+\appendix
+% Number the appendices "Appendix A" and so on, so that both the
+% headings and every \ref to them read in full.
+\renewcommand{\thesection}{Appendix~\Alph{section}}
+
+\section{Area characteristics}
+\label{app:covariates}
+
+The \RCNcovariates{} characteristics evaluated as candidate covariates, with
+the PUMS column each is built from and how it is constructed, are listed in
+the project's methods note; the four entering the fitted model are density,
+area median household income, the share of senior income from Social Security,
+and the share of seniors living alone.
+
+Table~\ref{tab:corr} gives each characteristic's correlation with the burden
+rate, raw and corrected for the sampling noise in the outcome. The correction
+matters: with reliability \RReliability, a raw correlation understates the
+relationship with the true rate by roughly a third, so a screen conducted on
+raw correlations alone would discard genuinely informative characteristics.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Correlation of each area characteristic with the senior renter burden
+rate across \RCNareas{} PUMAs, with 90\% intervals. The disattenuated column
+corrects for sampling noise in the outcome using the reliability of
+\RReliability. Associational only.}
+\label{tab:corr}
+\begin{tabular}{lrrrrr}
+\toprule
+Characteristic & $r$ & 90\% low & 90\% high & Disatt.\ $r$ & \% true var. \\
+\midrule
+\RCCorrTable
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two results in Table~\ref{tab:corr} are counterintuitive and are discussed in
+Section~\ref{sec:discussion}: median household income is \emph{positively}
+associated with burden ($r = \RCRincome$, \RCRincomelo{} to \RCRincomehi),
+and the low-income share negatively ($\RCRlowincome$). Both reflect the same
+composition effect. Higher-income areas are denser and more expensive, and the
+rent side of the ratio dominates.
+
+\section{Reliability: assumptions and sensitivity}
+\label{app:reliability}
+
+Equation~\eqref{eq:reliability} requires that the sampling error is
+uncorrelated with the true rate, that the replicate variance is unbiased for
+the true sampling variance, that cross-area covariance of sampling errors is
+negligible in the mean, and that the areas are a complete enumeration rather
+than a sample. The second is the one clearly violated: replicate standard
+errors exclude imputation error, so the true $\psi$ is larger, the true
+reliability lower and the attenuation correction larger than reported, which
+makes every disattenuated correlation in Table~\ref{tab:corr} conservative.
+The first would fail if measurement error depended on the level of burden;
+nothing in the data tests this. Table~\ref{tab:relsens} gives the response to
+a proportional error in $\psi$.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Sensitivity of the reliability estimate to a proportional
+misstatement of the sampling variance $\psi$.}
+\label{tab:relsens}
+\begin{tabular}{lrrr}
+\toprule
+\RCRelTable
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Choosing and checking the estimator}
+\label{app:comparison}
+
+This appendix records the work behind the specification in
+Section~\ref{sec:validation}. None of the findings in Section~\ref{sec:results}
+depends on which of these estimators is used: the differences between them are
+small compared with the gap between all of them and the direct estimate, and
+far smaller than the difference between the two \emph{measures} compared in
+Section~\ref{sec:residual}.
+
+\paragraph{Which validation score.} \citet{dong2026} show that
+\eqref{eq:validation} omits a covariance term, so the two scores were compared
+before use on simulated populations where the truth is known, generated from
+the real covariates and the real PUMA adjacency graph and sampled without
+replacement at the observed per-area sample sizes. At a two-fold split the
+unadjusted score had a mean absolute bias of \RCAoursBias{} in the score
+\emph{difference} and selected the truly better model \RCAoursPick\% of the
+time, against \RCAdlBias{} and \RCAdlPick\%. The two terms the adjustment
+removes largely cancel under a balanced split of one sample, so removing one
+leaves a residual that changes sign across the shrinkage range. This is design
+specific: under two independent samples the scores are indistinguishable
+(\RCAindepOurs{} and \RCAindepDl), and under clustering at an intra-cluster
+correlation of $0.30$ the unadjusted score degrades badly (\RCAclustOurs,
+\RCAclustOursPick\% selection). The supported claim is only that for a
+balanced two-fold split of an unclustered systematic sample, which is what the
+ACS public microdata permits, the unadjusted score ranked models at least as
+reliably.
+
+\paragraph{Comparison against published alternatives.} \RCNextra{} further
+estimators were compared against the selected specification, \RCNestimators{}
+in total across both stages. Two are published alternatives reimplemented for
+this target: the spatially selected and dependent random effects model of
+\citet{kawano2025}, which combines spike-and-slab selection with
+Besag--York--Molli\'e structure on both the effects and the selection
+probabilities, and a Besag--York--Molli\'e effect added to the selected
+specification alone. Plain Bayesian Fay--Herriot and the \citet{datta2015}
+spike-and-slab model are reference points; these four are the comparison set
+of \citet{kawano2025} themselves. All are fitted by Gibbs sampling with
+P\'olya--Gamma augmentation. Since \citet{kawano2025} target county-level
+\emph{median} rent burden for all renters, what is compared here is an
+adaptation that changes the functional, the geography and the population at
+once.
+
+The decision rule was fixed before any of these results existed: adopt an
+alternative only if its paired score difference exceeds the threshold of
+\citet{dong2026}, its bootstrap interval excludes zero, its interval also
+excludes zero in the smallest-sample quartile, its coverage is no worse, and
+its chains satisfy $\hat R < 1.01$.
+
+\textbf{No alternative shows a clear improvement, and the two families move in
+opposite directions.} Against the selected specification's \RCBaseRMSE{}
+points, the pre-specified spatial candidate has \emph{slightly lower} error
+(\RCDBymRMSE{} points; paired difference \RCDBym, \RCDBymlo{} to \RCDBymhi),
+and the adapted \citet{kawano2025} model \emph{slightly higher} on both its
+core design (\RCDSsd) and the full one (\RCDSsdfull). In the smallest-sample
+quartile every interval contains zero, and applying the rule mechanically
+returns no adoption.
+
+The threshold explains most of that. It evaluates to \RCTq{} squared points,
+roughly \RCTqRatio{} times the selected specification's entire mean squared
+error, because it bounds a worst-case unidentifiable bias rather than
+estimating a standard error. Nor does it separate the direct estimator from
+the selected specification: that difference is \RCDirectGap{} squared points,
+an \REMseCut\% error reduction, against a threshold of \RCTqDirect. A rule
+that cannot detect an obvious difference is not delivering a verdict about
+subtle ones.
+
+\paragraph{A model that was not a candidate.} The lowest figure of all
+belongs to a Besag--York--Molli\'e effect on the core covariates alone
+(\RCDBymcoreRMSE{} points, \RCDBymcore). It is reported rather than omitted,
+but not treated as a winner. It was a reference point rather than a named
+candidate, and adopting a model chosen after seeing the comparison that judges
+it is what pre-specification prevents; its advantage disappears in the
+smallest-sample quartile (\RCDBymcoreqone, \RCDBymcoreqonelo{} to
+\RCDBymcoreqonehi); and its figure is the minimum of several scores on one
+split, so some of its margin is selection rather than performance.
+
+\paragraph{Residual spatial structure and convergence.} Moran's $I$ on the
+direct estimates is \RCMoranDirect. Comparing shrinkage residuals with
+shrinkage residuals, the selected specification leaves \RCMoranBase{}
+($p = \RCMoranBaseP$) against \RCMoranFH{} for Bayesian Fay--Herriot and
+\RCMoranDM{} for \citet{datta2015}; those two have \emph{smaller} residual
+variance yet \emph{more} residual structure, so attenuation does not explain
+the difference. Under a contiguity graph the selected specification leaves
+\RCMoranContigBase{} ($p = \RCMoranContigBaseP$). \RCRefitNote
+
+\paragraph{Consistency against published tables.} Across \RCExtN{} counties
+where ACS table B25072 supports a comparison, the direct estimator differs
+from the published figure by \RCExtDirectabs{} points on average, the selected
+specification by \RCExtBaseabs. Both are tabulated from the same ACS sample,
+so this is a consistency check against gross error, not a validation.
+
+%
+% ---- Bibliography ----
+%
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
