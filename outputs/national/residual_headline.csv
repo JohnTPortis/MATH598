@@ -1,0 +1,6 @@
+population,measure,pct,moe,flag,households
+all senior renters,rent exceeds income,14.681213788059221,0.14136646603799416,reliable,1018072.0
+all senior renters,residual income below the poverty threshold,49.20186279602257,0.1902969579538012,reliable,3411914.0
+with a defined rent-to-income ratio,cost burdened (rent >= 30% of income),62.95244436646446,0.2004921968702581,reliable,4287606.0
+with a defined rent-to-income ratio,rent exceeds income,13.13217924595481,0.13241554994454646,reliable,894415.0
+with a defined rent-to-income ratio,residual income below the poverty threshold,48.27957975969279,0.19023582685009546,reliable,3288257.0
