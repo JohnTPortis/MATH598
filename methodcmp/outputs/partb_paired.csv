@@ -1,0 +1,31 @@
+model,baseline,subset,mean_diff,lo90,hi90,p_alt_better,threshold_tq,beats_threshold,interval_excludes_zero
+"M1  SSD (Kawano et al.), core",M0  covariates+pooling+state+similarity,all,1.279178755921302,0.25968360766286147,2.290043345273191,0.0135,106.30541995107728,False,True
+"M1  SSD (Kawano et al.), core",M0  covariates+pooling+state+similarity,Q1,2.331142770876943,-0.34662343152155417,5.166129629032851,0.0765,149.6380757385754,False,False
+"M1  SSD (Kawano et al.), core",M0  covariates+pooling+state+similarity,Q2,1.66476128789023,-0.25763195044635,3.6339951585149888,0.082,111.84221414989224,False,False
+"M1  SSD (Kawano et al.), core",M0  covariates+pooling+state+similarity,Q3,0.4302847689745647,-0.953235632588088,1.8383871644398424,0.305,93.76005576742648,False,False
+"M1  SSD (Kawano et al.), core",M0  covariates+pooling+state+similarity,Q4,0.7037569747735787,-0.6455557961981325,2.050431645438444,0.192,70.62372722575506,False,False
+M1f SSD on M0's design,M0  covariates+pooling+state+similarity,all,0.14938633178607166,-0.3021829641196625,0.6083388994117057,0.306,106.67869190933912,False,False
+M1f SSD on M0's design,M0  covariates+pooling+state+similarity,Q1,0.4838940392393786,-0.7531423523967448,1.788066507769214,0.274,150.81698546703592,False,False
+M1f SSD on M0's design,M0  covariates+pooling+state+similarity,Q2,0.25875047619063735,-0.5096073974992207,1.0548127442501438,0.2895,112.89517322741767,False,False
+M1f SSD on M0's design,M0  covariates+pooling+state+similarity,Q3,0.09273665720651154,-0.5795141300793496,0.7445939568091041,0.414,93.58287501466866,False,False
+M1f SSD on M0's design,M0  covariates+pooling+state+similarity,Q4,-0.23201544319601788,-0.8669133147210866,0.37401619649652895,0.7335,70.07616337612781,False,False
+M2  BYM on M0's design,M0  covariates+pooling+state+similarity,all,-0.5008749134549162,-0.799482249175348,-0.20989243708497263,0.9965,106.81504019333141,False,True
+M2  BYM on M0's design,M0  covariates+pooling+state+similarity,Q1,-0.6453876639767357,-1.4894074280215615,0.24404303421253942,0.894,149.42710552572916,False,False
+M2  BYM on M0's design,M0  covariates+pooling+state+similarity,Q2,-0.4743775570593827,-0.9307806027396426,0.024195659726609416,0.9415,112.88998175464101,False,False
+M2  BYM on M0's design,M0  covariates+pooling+state+similarity,Q3,-0.4157305383317723,-0.8467613443666018,0.0015481378450322722,0.949,94.45232049590928,False,False
+M2  BYM on M0's design,M0  covariates+pooling+state+similarity,Q4,-0.46943440872213626,-0.8119764341690575,-0.13487713255661887,0.9875,71.12733648518079,False,True
+"--  FH (Bayes), core",M0  covariates+pooling+state+similarity,all,4.966815634233856,3.946926432178623,5.963653060058097,0.0,112.7525867785455,False,True
+"--  FH (Bayes), core",M0  covariates+pooling+state+similarity,Q1,6.772522349298656,3.7469036905608584,9.78105318577334,0.0,158.95152839922724,False,True
+"--  FH (Bayes), core",M0  covariates+pooling+state+similarity,Q2,5.318826705509182,3.343073827576313,7.357529911807919,0.0,119.1314568440954,False,True
+"--  FH (Bayes), core",M0  covariates+pooling+state+similarity,Q3,4.923890098467345,3.5557793621581233,6.308925416101246,0.0,99.25619895936424,False,True
+"--  FH (Bayes), core",M0  covariates+pooling+state+similarity,Q4,2.8836403108024857,1.7357299797256827,4.033869216569868,0.0,74.35890779446075,False,True
+"--  BYM, core",M0  covariates+pooling+state+similarity,all,-0.991304963614834,-1.8072402548213446,-0.25403850358405955,0.985,106.91048756356057,False,True
+"--  BYM, core",M0  covariates+pooling+state+similarity,Q1,-0.6682364796297926,-2.8665431559677534,1.5636830890432292,0.692,149.74727341146132,False,False
+"--  BYM, core",M0  covariates+pooling+state+similarity,Q2,-0.21251777019865678,-1.7308610626437244,1.3440189912193243,0.577,112.88537202738166,False,False
+"--  BYM, core",M0  covariates+pooling+state+similarity,Q3,-1.1645732275616565,-2.262924813822542,-0.04473970708383305,0.9565,94.44941492293148,False,True
+"--  BYM, core",M0  covariates+pooling+state+similarity,Q4,-1.9097983778963314,-2.8413950882590537,-0.9803933982559273,1.0,71.19849782407255,False,True
+"--  Datta-Mandal, core",M0  covariates+pooling+state+similarity,all,5.103707424905946,4.004590984532509,6.209725576526603,0.0,110.84021835095618,False,True
+"--  Datta-Mandal, core",M0  covariates+pooling+state+similarity,Q1,7.3624853193876065,4.066226808385545,10.785776608776954,0.0,156.81182677619157,False,True
+"--  Datta-Mandal, core",M0  covariates+pooling+state+similarity,Q2,5.042477500932066,3.006976561936564,7.13135311109576,0.0,117.06103964530524,False,True
+"--  Datta-Mandal, core",M0  covariates+pooling+state+similarity,Q3,4.80828263514456,3.3505665958061,6.2437074969817115,0.0,97.35225617437281,False,True
+"--  Datta-Mandal, core",M0  covariates+pooling+state+similarity,Q4,3.2351398979920334,2.010327325961473,4.501322495411079,0.0,72.81862238834412,False,True

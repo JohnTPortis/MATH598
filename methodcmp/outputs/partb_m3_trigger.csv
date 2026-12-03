@@ -1,0 +1,4 @@
+model,fitted,coverage_90,coverage_90_high_rate_areas,n_high_rate_areas,trigger1_coverage_traceable,morans_i,morans_p,trigger2_spatial,n_pred_out_of_range,n_interval_out_of_range,trigger3_out_of_range,fit_m3
+"M1  SSD (Kawano et al.), core",True,88.80081300813009,50.0,1,False,0.006552012265735286,0.209,False,0,0,False,False
+M1f SSD on M0's design,True,89.45121951219512,50.0,1,False,-0.01821887996842397,0.968,False,0,0,False,False
+M2  BYM on M0's design,True,89.77642276422763,50.0,1,False,-0.038630144571150646,1.0,False,0,0,False,False

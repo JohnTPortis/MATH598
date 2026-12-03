@@ -1,0 +1,9 @@
+model,n_areas,median_full_sample,median_half_sample,rmse_vs_full_sample
+Direct estimate,620,205.0,102.5,4.615223078412354
+M0  covariates+pooling+state+similarity,620,205.0,102.5,4.085089767900835
+"M1  SSD (Kawano et al.), core",620,205.0,102.5,4.244414285721757
+M1f SSD on M0's design,620,205.0,102.5,4.173580124840268
+M2  BYM on M0's design,620,205.0,102.5,4.062951624938601
+"--  FH (Bayes), core",620,205.0,102.5,4.148487730775859
+"--  BYM, core",620,205.0,102.5,3.986880997188431
+"--  Datta-Mandal, core",620,205.0,102.5,4.297308891485331

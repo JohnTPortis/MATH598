@@ -1,0 +1,2 @@
+n_models,kendall_tau_ours_vs_naive,kendall_tau_ours_vs_dongli,p_ours_vs_dongli,best_under_ours,best_under_dongli,same_top_pick,identical_ranking_ours_naive,identical_ranking_ours_dongli
+7,1.0,0.7142857142857143,0.03015873015873016,"--  BYM, core","--  BYM, core",True,True,False

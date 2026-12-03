@@ -1,0 +1,8 @@
+stage,model,kind,design,seed,outcome,rhat_max,runtime_s
+partB,M0  covariates+pooling+state+similarity,freq,full,20261012,fitted,,0.13085389137268066
+partB,"M1  SSD (Kawano et al.), core",ssd,core,20261012,fitted,1.3742101308593642,3332.6477200984955
+partB,M1f SSD on M0's design,ssd,full,20261012,fitted,1.1613309337233129,2803.1723511219025
+partB,M2  BYM on M0's design,bym,full,20261012,fitted,1.0116098424708388,1378.5100297927856
+partB,"--  FH (Bayes), core",fh,core,20261012,fitted,1.0083136186120314,4.099552869796753
+partB,"--  BYM, core",bym,core,20261012,fitted,1.1076485776379386,1378.6260571479797
+partB,"--  Datta-Mandal, core",dm,core,20261012,fitted,1.0031297307202416,5.438678979873657
