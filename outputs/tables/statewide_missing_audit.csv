@@ -1,0 +1,19 @@
+category,measure,count,denominator,denominator_label,pct
+1. Structural N/A,All structurally-N/A records,107374.0,128241,all records in file,83.728
+1. Structural N/A,Group quarters,15954.0,128241,all records in file,12.441
+1. Structural N/A,Vacant housing units,11604.0,128241,all records in file,9.049
+1. Structural N/A,Owner-occupied,76688.0,128241,all records in file,59.8
+1. Structural N/A,Occupied without payment of rent,3128.0,128241,all records in file,2.439
+"2. Renter, HINCP <= 0",Senior renters with HINCP <= 0 and GRPIP N/A,69.0,4147,target population,1.664
+"2. Renter, HINCP <= 0",Senior renters with HINCP null,0.0,4147,target population,0.0
+"2. Renter, HINCP <= 0",Weighted households dropped (WGTP),1438.0,76346,weighted target population,1.884
+3. Top-coded GRPIP,GRPIP == 101 (101% or more),365.0,4078,target population with measurable GRPIP,8.95
+4. Allocated values,FTENP allocated,269.0,4147,target population,6.487
+4. Allocated values,FGRNTP allocated,1390.0,4147,target population,33.518
+4. Allocated values,FHINCP allocated,1916.0,4147,target population,46.202
+4. Allocated values,FRNTP allocated,563.0,4147,target population,13.576
+4. Allocated values,Any key variable allocated,2281.0,4147,target population,55.004
+4. Allocated values,FHHLDRAGEP NOT PRESENT in this vintage,,4147,target population,
+5. Unexplained nulls,Null GRPIP not explained by HINCP <= 0,0.0,4147,target population,0.0
+Reference,Target population (senior renter households),4147.0,128241,all records in file,3.234
+Reference,Target population with measurable GRPIP,4078.0,4147,target population,98.336
