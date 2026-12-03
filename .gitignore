@@ -1,0 +1,46 @@
+# Claude Code local settings (machine-specific)
+.claude/settings.local.json
+
+# Cached source data — 81 MB, and every byte of it is a public re-downloadable
+# Census file. `python run_pipeline.py` fetches it on first run.
+data/
+
+# Timestamped per-run logs. The filter trail they record is also reproduced in
+# outputs/reports/summary_report.txt, which IS committed.
+outputs/logs/
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
+
+# Artifact-shaped fragment; regenerate with `python make_report_page.py --fragment`
+outputs/report.fragment.html
+
+# National map, artifact-shaped fragment; regenerate with `python -m src.national_map`
+outputs/national/state_map.fragment.html
+
+# LaTeX build scratch from methodcmp/report.py
+docs/*.aux
+docs/*.out
+docs/method_comparison.log
+# Part B post-fit checkpoint: 5.6 MB of fitted draws, regenerable by
+# `python -m methodcmp.run --part b`. Kept on disk, not in git.
+methodcmp/outputs/*.pkl
+
+# Pre-refit snapshot of the method-comparison outputs, kept only so a running
+# refit can be compared against what it replaces. The committed copies in
+# methodcmp/outputs/ are the record.
+methodcmp/outputs_prerefit/
+overleaf-upload/
+
+# LaTeX build artifacts
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.synctex.gz

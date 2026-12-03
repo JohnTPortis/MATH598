@@ -1,0 +1,18 @@
+name: math598-hcb
+channels:
+  - conda-forge
+  # Excludes whatever `defaults` channels the user's ~/.condarc adds. Mixing
+  # defaults with conda-forge makes the geopandas solve slow and much less
+  # reproducible, so this environment is pure conda-forge.
+  - nodefaults
+dependencies:
+  - python=3.11
+  - pandas>=2.0
+  - numpy
+  - pyarrow
+  - geopandas
+  - shapely
+  - pyproj
+  - matplotlib
+  - plotly
+  - requests

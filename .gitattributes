@@ -1,0 +1,9 @@
+# Generated result files are data, not source. Keeps GitHub's language
+# statistics reporting the code rather than the outputs.
+outputs/** linguist-generated
+methodcmp/outputs/** linguist-generated
+paper/*.pdf linguist-generated
+paper/results.tex linguist-generated
+paper/comparison_results.tex linguist-generated
+paper/policy_results.tex linguist-generated
+paper/residual_results.tex linguist-generated
