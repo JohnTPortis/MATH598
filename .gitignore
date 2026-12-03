@@ -18,6 +18,8 @@ __pycache__/
 .DS_Store
 
 # Artifact-shaped fragment; regenerate with `python make_report_page.py --fragment`
+outputs/**/*.html
+outputs/*.html
 outputs/report.fragment.html
 
 # National map, artifact-shaped fragment; regenerate with `python -m src.national_map`
